@@ -5,9 +5,23 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use App\Models\Product;
 use App\Models\Category;
+use Illuminate\Routing\Controllers\HasMiddleware;
+use Illuminate\Routing\Controllers\Middleware;
 
-class ProductController extends Controller
+class ProductController extends Controller implements HasMiddleware
 {
+    public static function middleware(): array
+    {
+        return [
+            new Middleware('role:admin', only: [
+            'create',
+            'store',
+            'edit',
+            'update',
+            'destroy'
+        ]),
+        ];
+    }
     // READ: Menampilkan semua produk
     public function index()
     {
@@ -50,7 +64,7 @@ class ProductController extends Controller
         $product = Product::with('category')->findOrFail($id);
 
         // PERBAIKAN: Mengembalikan halaman view detail
-        return view('products.show', compact('products'));
+        return view('products.show', compact('product'));
     }
 
     // UPDATE: Form edit produk (untuk view)
